@@ -1,0 +1,42 @@
+# Git
+.git
+.gitignore
+
+# IDE and editor files
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Documentation (not needed in container)
+docs/
+*.md
+!README.md
+
+# Development files
+.env
+.env.*
+*.db
+config.db
+
+# Test files
+*_test.go
+coverage.out
+coverage.html
+
+# Build artifacts
+envision
+*.exe
+
+# Docker files (avoid recursive copy)
+Dockerfile
+docker-compose.yaml
+.dockerignore
+
+# CI/CD
+.github/
+
+# Claude/AI files
+.claude/
+CLAUDE.md

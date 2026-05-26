@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - {{.Repository.RepoOwner}}/{{.Repository.RepoName}}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#3b82f6","600":"#2563eb","700":"#1d4ed8","800":"#1e40af","900":"#1e3a8a","950":"#172554"}
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        .env-row.dragging { opacity: 0.5; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <svg class="h-8 w-8 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        <span class="ml-2 text-xl font-bold text-gray-900 dark:text-white">Envision</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Breadcrumb -->
+        <nav class="flex mb-6" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="/" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+                        </svg>
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        <a href="/repo/{{.Repository.ID}}" class="ml-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">{{.Repository.RepoOwner}}/{{.Repository.RepoName}}</a>
+                    </div>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        <span class="ml-1 text-gray-700 dark:text-gray-200 font-medium">Settings</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Alert Messages -->
+        {{if .Error}}
+        <div class="mb-6 bg-red-50 dark:bg-red-900/50 border border-red-200 dark:border-red-800 rounded-lg p-4">
+            <div class="flex">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                </svg>
+                <p class="ml-3 text-sm text-red-700 dark:text-red-200">{{.Error}}</p>
+            </div>
+        </div>
+        {{end}}
+
+        {{if .Success}}
+        <div class="mb-6 bg-green-50 dark:bg-green-900/50 border border-green-200 dark:border-green-800 rounded-lg p-4">
+            <div class="flex">
+                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <p class="ml-3 text-sm text-green-700 dark:text-green-200">{{.Success}}</p>
+            </div>
+        </div>
+        {{end}}
+
+        <div class="space-y-8">
+            <!-- Repository Settings Section -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Repository</h2>
+                </div>
+                <form method="POST" action="/repo/{{.Repository.ID}}/settings" class="p-6">
+                    <input type="hidden" name="action" value="update_repository">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="repo_owner" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Owner</label>
+                            <input type="text" id="repo_owner" name="repo_owner" value="{{.Repository.RepoOwner}}" required
+                                   class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="repo_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name</label>
+                            <input type="text" id="repo_name" name="repo_name" value="{{.Repository.RepoName}}" required
+                                   class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="provider" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Provider</label>
+                            <select id="provider" name="provider"
+                                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                <option value="github" {{if eq .Repository.Provider "github"}}selected{{end}}>GitHub</option>
+                                <option value="gitlab" {{if eq .Repository.Provider "gitlab"}}selected{{end}}>GitLab</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                            Update Repository
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Environments Section -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Environments</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Drag to reorder</p>
+                    </div>
+                </div>
+                <div class="p-6">
+                    {{if .Environments}}
+                    <div id="env-list" class="space-y-2 mb-4">
+                        {{range .Environments}}
+                        <div class="env-row flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg cursor-grab active:cursor-grabbing" draggable="true" data-id="{{.ID}}">
+                            <span class="drag-handle text-gray-400 dark:text-gray-500 select-none">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14z"/>
+                                </svg>
+                            </span>
+                            <form method="POST" action="/repo/{{$.Repository.ID}}/settings" class="flex-1 flex items-center gap-3">
+                                <input type="hidden" name="action" value="update_environment">
+                                <input type="hidden" name="env_id" value="{{.ID}}">
+                                <input type="text" name="env_name" value="{{.Name}}" required
+                                       class="flex-1 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                <input type="number" name="env_order" value="{{.DisplayOrder}}"
+                                       class="w-16 px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white text-center">
+                                <button type="submit" class="px-3 py-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 border border-primary-300 dark:border-primary-700 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors">
+                                    Save
+                                </button>
+                            </form>
+                            <form method="POST" action="/repo/{{$.Repository.ID}}/settings" class="inline" onsubmit="return confirm('Delete environment {{.Name}}?');">
+                                <input type="hidden" name="action" value="delete_environment">
+                                <input type="hidden" name="env_id" value="{{.ID}}">
+                                <button type="submit" class="px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                        {{end}}
+                    </div>
+                    <form method="POST" action="/repo/{{.Repository.ID}}/settings" id="reorder-form" class="hidden">
+                        <input type="hidden" name="action" value="reorder_environments">
+                        <input type="hidden" name="env_order_data" id="env-order-data">
+                    </form>
+                    {{else}}
+                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        <p class="mt-2">No environments configured yet.</p>
+                    </div>
+                    {{end}}
+
+                    <!-- Add Environment -->
+                    <details class="mt-4 group">
+                        <summary class="cursor-pointer list-none">
+                            <div class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                                <svg class="w-4 h-4 mr-2 transform group-open:rotate-90 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                Add Environment
+                            </div>
+                        </summary>
+                        <form method="POST" action="/repo/{{.Repository.ID}}/settings" class="mt-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                            <input type="hidden" name="action" value="add_environment">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="env_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name</label>
+                                    <input type="text" id="env_name" name="env_name" placeholder="e.g., Dev, Staging, Production" required
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label for="env_order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Display Order</label>
+                                    <input type="number" id="env_order" name="env_order" value="{{len .Environments}}"
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                                    <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    Add Environment
+                                </button>
+                            </div>
+                        </form>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Applications Section -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Applications</h2>
+                </div>
+                <div class="p-6">
+                    {{if .Apps}}
+                    <div class="space-y-6">
+                        {{range .Apps}}
+                        <div class="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{.App.Name}}</h3>
+                                <form method="POST" action="/repo/{{$.Repository.ID}}/app/{{.App.ID}}/delete" class="inline" onsubmit="return confirm('Delete application {{.App.Name}}?');">
+                                    <button type="submit" class="px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                            <form method="POST" action="/repo/{{$.Repository.ID}}/settings">
+                                <input type="hidden" name="action" value="update_app">
+                                <input type="hidden" name="app_id" value="{{.App.ID}}">
+
+                                {{$currentApp := .}}
+                                {{$firstJsonPath := ""}}
+                                {{range .AppEnvironments}}
+                                    {{if $firstJsonPath}}{{else}}{{$firstJsonPath = .JSONPath}}{{end}}
+                                {{end}}
+
+                                <div class="flex items-center gap-2 mb-4 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600">
+                                    <input type="checkbox" name="consistent_jsonpath_{{.App.ID}}" id="consistent_{{.App.ID}}"
+                                           onchange="toggleJsonPath({{.App.ID}}, this.checked)" checked
+                                           class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500">
+                                    <label for="consistent_{{.App.ID}}" class="text-sm text-gray-700 dark:text-gray-300">
+                                        Same JSONPath for all environments
+                                    </label>
+                                </div>
+
+                                <div class="jsonpath-single mb-4" id="single_jsonpath_{{.App.ID}}">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">JSONPath (all environments)</label>
+                                    <input type="text" id="shared_jsonpath_{{.App.ID}}" value="{{$firstJsonPath}}"
+                                           placeholder="$.sha or $.version" onchange="syncJsonPaths({{.App.ID}})"
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                        <thead class="bg-gray-100 dark:bg-gray-700">
+                                            <tr>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Environment</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Version URL</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase jsonpath-col jsonpath-col-{{.App.ID}} hidden">JSONPath</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                                            {{range $.Environments}}
+                                            {{$envID := .ID}}
+                                            {{$versionURL := ""}}
+                                            {{$jsonPath := ""}}
+                                            {{range $currentApp.AppEnvironments}}
+                                                {{if eq .EnvironmentID $envID}}
+                                                    {{$versionURL = .VersionURL}}
+                                                    {{$jsonPath = .JSONPath}}
+                                                {{end}}
+                                            {{end}}
+                                            <tr class="bg-white dark:bg-gray-800">
+                                                <td class="px-4 py-2 text-sm font-medium text-gray-900 dark:text-white">{{.Name}}</td>
+                                                <td class="px-4 py-2">
+                                                    <input type="text" name="url_{{.ID}}" value="{{$versionURL}}" placeholder="https://api.example.com/version"
+                                                           class="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                                </td>
+                                                <td class="px-4 py-2 jsonpath-col jsonpath-col-{{$currentApp.App.ID}} hidden">
+                                                    <input type="text" name="jsonpath_{{.ID}}" class="jsonpath-input-{{$currentApp.App.ID}}"
+                                                           value="{{$jsonPath}}" placeholder="$.sha or $.version"
+                                                           class="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                                </td>
+                                            </tr>
+                                            {{end}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="mt-4">
+                                    <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                                        Update {{.App.Name}}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        {{end}}
+                    </div>
+                    {{else}}
+                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                        </svg>
+                        <p class="mt-2">No applications configured yet.</p>
+                    </div>
+                    {{end}}
+
+                    <!-- Add Application -->
+                    <details class="mt-4 group">
+                        <summary class="cursor-pointer list-none">
+                            <div class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                                <svg class="w-4 h-4 mr-2 transform group-open:rotate-90 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                Add Application
+                            </div>
+                        </summary>
+                        {{if .Environments}}
+                        <form method="POST" action="/repo/{{.Repository.ID}}/settings" id="add-app-form" class="mt-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                            <input type="hidden" name="action" value="add_app">
+                            <div class="mb-4">
+                                <label for="app_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Application Name</label>
+                                <input type="text" id="app_name" name="app_name" placeholder="e.g., api, web, worker" required
+                                       class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                            </div>
+
+                            <div class="flex items-center gap-2 mb-4 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <input type="checkbox" id="new_app_consistent" onchange="toggleNewAppJsonPath(this.checked)" checked
+                                       class="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500">
+                                <label for="new_app_consistent" class="text-sm text-gray-700 dark:text-gray-300">
+                                    Same JSONPath for all environments
+                                </label>
+                            </div>
+
+                            <div class="mb-4" id="new_app_single_jsonpath">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">JSONPath (all environments)</label>
+                                <input type="text" id="new_app_shared_jsonpath" placeholder="$.sha or $.version" onchange="syncNewAppJsonPaths()"
+                                       class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                            </div>
+
+                            <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-2">Environment URLs</h4>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                    <thead class="bg-gray-100 dark:bg-gray-700">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Environment</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Version URL</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase new-app-jsonpath-col hidden">JSONPath</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                                        {{range .Environments}}
+                                        <tr class="bg-white dark:bg-gray-800">
+                                            <td class="px-4 py-2 text-sm font-medium text-gray-900 dark:text-white">{{.Name}}</td>
+                                            <td class="px-4 py-2">
+                                                <input type="text" name="url_{{.ID}}" placeholder="https://api.example.com/version"
+                                                       class="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                            </td>
+                                            <td class="px-4 py-2 new-app-jsonpath-col hidden">
+                                                <input type="text" name="jsonpath_{{.ID}}" class="new-app-jsonpath-input"
+                                                       placeholder="$.sha or $.version"
+                                                       class="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                            </td>
+                                        </tr>
+                                        {{end}}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                                    <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    Add Application
+                                </button>
+                            </div>
+                        </form>
+                        {{else}}
+                        <div class="mt-4 p-4 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                            <p class="text-sm text-yellow-700 dark:text-yellow-200">Please add at least one environment before adding applications.</p>
+                        </div>
+                        {{end}}
+                    </details>
+                </div>
+            </div>
+
+            <!-- Issue Patterns Section -->
+            <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-gray-200 dark:border-gray-700">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Issue Patterns</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Extract issue references from commit messages</p>
+                </div>
+                <div class="p-6">
+                    {{if .IssuePatterns}}
+                    <div class="overflow-x-auto mb-4">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead class="bg-gray-50 dark:bg-gray-700">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Name</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Pattern</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Base URL</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+                                {{range .IssuePatterns}}
+                                <tr>
+                                    <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">{{.Name}}</td>
+                                    <td class="px-4 py-3 text-sm">
+                                        <code class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded text-xs">{{.RegexPattern}}</code>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">{{.BaseURL}}</td>
+                                    <td class="px-4 py-3">
+                                        <form method="POST" action="/repo/{{$.Repository.ID}}/patterns/{{.ID}}/delete" class="inline" onsubmit="return confirm('Delete this pattern?');">
+                                            <button type="submit" class="px-3 py-1.5 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {{end}}
+                            </tbody>
+                        </table>
+                    </div>
+                    {{else}}
+                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                        <p class="mt-2">No issue patterns configured yet.</p>
+                    </div>
+                    {{end}}
+
+                    <!-- Add Pattern -->
+                    <details class="mt-4 group">
+                        <summary class="cursor-pointer list-none">
+                            <div class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                                <svg class="w-4 h-4 mr-2 transform group-open:rotate-90 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                Add Issue Pattern
+                            </div>
+                        </summary>
+                        <form method="POST" action="/repo/{{.Repository.ID}}/settings" class="mt-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                            <input type="hidden" name="action" value="add_pattern">
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="pattern_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name</label>
+                                    <input type="text" id="pattern_name" name="pattern_name" placeholder="e.g., JIRA, GitHub Issues" required
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label for="regex_pattern" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Regex Pattern</label>
+                                    <input type="text" id="regex_pattern" name="regex_pattern" placeholder="e.g., ([A-Z]+-\d+) for JIRA" required
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Use a capture group () to extract the issue key</p>
+                                </div>
+                                <div>
+                                    <label for="base_url" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Base URL</label>
+                                    <input type="url" id="base_url" name="base_url" placeholder="e.g., https://company.atlassian.net/browse/" required
+                                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors">
+                                    <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    Add Pattern
+                                </button>
+                            </div>
+                        </form>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="bg-white dark:bg-gray-800 shadow-sm rounded-xl border border-red-200 dark:border-red-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
+                <h2 class="text-lg font-semibold text-red-700 dark:text-red-400">Danger Zone</h2>
+            </div>
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-900 dark:text-white">Delete this repository</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Once you delete a repository, there is no going back. All data will be permanently removed.</p>
+                    </div>
+                    <form method="POST" action="/repo/{{.Repository.ID}}/delete" class="m-0" onsubmit="return confirm('Are you sure you want to delete this repository? This action cannot be undone.');">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-red-600 hover:bg-red-700 transition-colors">
+                            <svg class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Delete Repository
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<script>
+// Drag and drop for environments
+const envList = document.getElementById('env-list');
+if (envList) {
+    let draggedItem = null;
+
+    envList.addEventListener('dragstart', (e) => {
+        draggedItem = e.target.closest('.env-row');
+        if (draggedItem) {
+            draggedItem.classList.add('dragging');
+        }
+    });
+
+    envList.addEventListener('dragend', (e) => {
+        if (draggedItem) {
+            draggedItem.classList.remove('dragging');
+            saveOrder();
+        }
+        draggedItem = null;
+    });
+
+    envList.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        const afterElement = getDragAfterElement(envList, e.clientY);
+        if (draggedItem) {
+            if (afterElement == null) {
+                envList.appendChild(draggedItem);
+            } else {
+                envList.insertBefore(draggedItem, afterElement);
+            }
+        }
+    });
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('.env-row:not(.dragging)')];
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function saveOrder() {
+        const rows = envList.querySelectorAll('.env-row');
+        const ids = Array.from(rows).map(row => row.dataset.id);
+        document.getElementById('env-order-data').value = ids.join(',');
+        document.getElementById('reorder-form').submit();
+    }
+}
+
+// JSONPath toggle for existing apps
+function toggleJsonPath(appId, consistent) {
+    const singleDiv = document.getElementById('single_jsonpath_' + appId);
+    const cols = document.querySelectorAll('.jsonpath-col-' + appId);
+
+    if (consistent) {
+        singleDiv.classList.remove('hidden');
+        cols.forEach(col => col.classList.add('hidden'));
+    } else {
+        singleDiv.classList.add('hidden');
+        cols.forEach(col => col.classList.remove('hidden'));
+    }
+}
+
+function syncJsonPaths(appId) {
+    const sharedInput = document.getElementById('shared_jsonpath_' + appId);
+    const inputs = document.querySelectorAll('.jsonpath-input-' + appId);
+    inputs.forEach(input => {
+        input.value = sharedInput.value;
+    });
+}
+
+// Before form submit, sync jsonpaths if consistent mode
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', function() {
+        const appIdMatch = this.querySelector('[name="app_id"]');
+        if (appIdMatch) {
+            const appId = appIdMatch.value;
+            const checkbox = document.getElementById('consistent_' + appId);
+            if (checkbox && checkbox.checked) {
+                syncJsonPaths(appId);
+            }
+        }
+    });
+});
+
+// JSONPath toggle for new app
+function toggleNewAppJsonPath(consistent) {
+    const singleDiv = document.getElementById('new_app_single_jsonpath');
+    const cols = document.querySelectorAll('.new-app-jsonpath-col');
+
+    if (consistent) {
+        singleDiv.classList.remove('hidden');
+        cols.forEach(col => col.classList.add('hidden'));
+    } else {
+        singleDiv.classList.add('hidden');
+        cols.forEach(col => col.classList.remove('hidden'));
+    }
+}
+
+function syncNewAppJsonPaths() {
+    const sharedInput = document.getElementById('new_app_shared_jsonpath');
+    const inputs = document.querySelectorAll('.new-app-jsonpath-input');
+    inputs.forEach(input => {
+        input.value = sharedInput.value;
+    });
+}
+
+// Sync before submitting new app form
+const addAppForm = document.getElementById('add-app-form');
+if (addAppForm) {
+    addAppForm.addEventListener('submit', function() {
+        const checkbox = document.getElementById('new_app_consistent');
+        if (checkbox && checkbox.checked) {
+            syncNewAppJsonPaths();
+        }
+    });
+}
+</script>
+</body>
+</html>
